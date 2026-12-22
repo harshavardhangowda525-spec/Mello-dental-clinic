@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f8f5ef;
+  --color-champagne: #e7d8c6;
+  --color-sage: #a5b4a3;
+  --color-forest: #263830;
+  --color-taupe: #b8a99a;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    background: var(--color-forest);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ivory font-sans text-forest antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { @apply font-serif font-medium; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-forest); color: var(--color-ivory); }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .display { font-size: clamp(2.75rem, 6.6vw, 6.5rem); line-height: 0.96; letter-spacing: -0.028em; }
+  .title { font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1; letter-spacing: -0.022em; }
+  .wrap { @apply mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-14; }
+
+  /* Fine paper grain: a small tiled bitmap, so it costs nothing while scrolling. */
+  .grain { position: relative; }
+  .grain::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: url("/grain.webp") 0 0 / 180px; opacity: 0.35; mix-blend-mode: multiply;
+  }
+  .grain > * { position: relative; }
+
+  .btn {
+    @apply relative inline-flex min-h-13 items-center justify-center gap-3 overflow-hidden rounded-full px-7 text-[0.95rem] font-semibold;
+    isolation: isolate; transition: color 0.45s var(--ease-soft);
+  }
+  .btn::before {
+    content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit;
+    transform: translateY(102%); border-top-left-radius: 50% 40%; border-top-right-radius: 50% 40%;
+    transition: transform 0.55s var(--ease-soft), border-radius 0.55s var(--ease-soft);
+  }
+  .btn-dark { @apply bg-forest text-ivory; }
+  .btn-dark::before { background: var(--color-champagne); }
+  .btn-light { @apply bg-ivory text-forest; }
+  .btn-light::before { background: var(--color-champagne); }
+  @media (hover: hover) {
+    .btn:hover::before { transform: none; border-radius: 999px; }
+    .btn-dark:hover { color: var(--color-forest); }
+  }
+
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 3px; transition: background-size 0.5s var(--ease-soft);
+  }
+  @media (hover: hover) { .link:hover { background-size: 0 1px; background-position: 100% 100%; } }
+
+  .field {
+    @apply w-full appearance-none rounded-none border-0 border-b border-forest/45 bg-transparent py-3 text-base outline-none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .field:focus { border-color: var(--color-forest); box-shadow: 0 1px 0 var(--color-forest); }
+  .field[aria-invalid="true"] { border-color: #96331f; box-shadow: 0 1px 0 #96331f; }
+
+  /* Headline words rise from behind a mask; the padding keeps descenders visible. */
+  .word { display: inline-block; overflow: clip; padding-block: 0.12em 0.2em; margin-block: -0.12em -0.2em; vertical-align: top; }
+  .word > span { display: inline-block; }
+}
+
+/* Hero entrance is pure CSS so it starts with first paint, before any script. */
+@keyframes hero-open { from { clip-path: inset(14% 9% 10% 9% round 2.5rem); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes hero-settle { from { transform: scale(1.14); } to { transform: none; } }
+@keyframes rise { from { transform: translateY(112%); } to { transform: none; } }
+@keyframes lift { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes drift { from { transform: translate3d(-1.5%, -1%, 0) rotate(-1.5deg); } to { transform: translate3d(1.5%, 2%, 0) rotate(1.5deg); } }
+
+.hero-open { animation: hero-open 1.5s var(--ease-soft) both; }
+.hero-settle { animation: hero-settle 2.2s var(--ease-soft) both; }
+.rise { animation: rise 1.15s var(--ease-soft) both; }
+.lift { animation: lift 0.9s var(--ease-soft) both; }
+.drop { animation: drop 0.9s 0.25s var(--ease-soft) both; }
+.draw { stroke-dasharray: 1; animation: draw 2.6s 0.5s var(--ease-soft) both; }
+.drift { animation: drift 16s ease-in-out infinite alternate; }
+
+/* Treatment panels: the open one widens (desktop) or deepens (mobile). */
+.panel { height: 7.5rem; transition: height 0.7s var(--ease-soft), flex-grow 0.8s var(--ease-soft); }
+.panel[data-open="true"] { height: 29rem; }
+@media (min-width: 1024px) {
+  .panel, .panel[data-open="true"] { height: 34rem; flex: 1 1 0; min-width: 0; }
+  .panel[data-open="true"] { flex-grow: 3; }
+}
+.panel-border { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--ease-soft); }
+.panel[data-open="true"] .panel-border { stroke-dashoffset: 0; }
+
+/* The bar would sit on top of the on-screen keyboard, so it steps aside while typing. */
+.action-bar { transition: transform 0.4s var(--ease-soft); }
+body:has(form :is(input, select, textarea):focus) .action-bar { transform: translateY(110%); }
+
+dialog::backdrop { background: rgb(20 30 26 / 0.94); }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
