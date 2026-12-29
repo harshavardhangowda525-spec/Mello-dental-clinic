@@ -1,6 +1,4 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/config/clinic";
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: siteUrl, changeFrequency: "monthly", priority: 1 }];
-}
+import { clinic } from "@/config/clinic";
+export const dynamic = "force-static";
+export default (): MetadataRoute.Sitemap => ["", "/privacy"].map((p) => ({ url: clinic.siteUrl + p }));

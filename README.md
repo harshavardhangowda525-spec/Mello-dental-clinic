@@ -1,43 +1,40 @@
-# Mello Dentistry
+# Meenakshi Dental Care
 
-Marketing and appointment-enquiry website for Mello Dentistry, BTM Layout 2nd Stage, Bengaluru.
-Built by Infinity Web & Apps with Next.js, TypeScript, Tailwind CSS, GSAP and Framer Motion. There is no database or paid service.
+Website for Meenakshi Dental Care, Parvathi Nagar, Laggere, Bengaluru. Built by Infinity Web & Apps.
 
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
-```
+Next.js (static export), TypeScript, Tailwind CSS, GSAP, Framer Motion and Lucide, served by Cloudflare Workers static assets.
 
-## Where to change things
+## Commands
 
-| What | File |
+| Command | What it does |
 | --- | --- |
-| Phone, address, hours, dentist profile, reviews, menu | `src/config/clinic.ts` |
-| Treatments, and which ones are confirmed | `src/config/treatments.ts` |
-| Photographs and their descriptions | `src/config/images.ts`, files in `src/assets/images` |
-| Colours, type, buttons | `src/app/globals.css` |
+| `npm run dev` | Local development |
+| `npm run build` | Builds the static site into `out/` |
+| `npx wrangler deploy` | Deploys `out/` to Cloudflare (after a build) |
+| `npm run images -- <folder>` | Turns PNG renders into the WebP files in `public/img` |
+
+## Where things live
+
+- `src/config/clinic.ts`: name, phone, address, rating, reviews, doctor and hours
+- `src/config/services.ts`: treatments and gallery
+- `tools/render/`: Blender scripts for every 3D image (`pip install bpy scikit-image scipy`)
 
 ## Before launch
 
-1. In `treatments.ts`, set `confirmed: true` on every treatment the clinic offers.
-2. In `clinic.ts`, fill in `dentist` and `openingHours`. Empty fields stay hidden.
-3. Replace the gallery files with real clinic photographs, then set `clinicPhotosSupplied` to `true` in `images.ts`.
-4. Copy the settings in `.env.example` to the host. Set `NEXT_PUBLIC_SITE_URL` to the live domain.
-5. Set `NEXT_PUBLIC_PREVIEW_MODE=false`. **Until then the site shows provisional treatments and asks search engines not to index it.** Afterwards, only confirmed treatments appear, and the section is removed if there are none.
-6. Optional: `NEXT_PUBLIC_GA_ID` for Google Analytics, `GOOGLE_SITE_VERIFICATION` for Search Console.
+The clinic needs to confirm or supply:
 
-These settings are read at build time, so rebuild after changing them.
+- [ ] Address, phone number, WhatsApp on that number, and spelling of the Kannada name
+- [ ] Treatments offered: set `confirmed: true` on each, delete the rest
+- [ ] Weekly opening hours: `weeklyHours`
+- [ ] Dr. Raghavendra's qualifications and registration number: `doctor`
+- [ ] Portrait and clinic photographs: replace the files in `public/img`, set `photo: true`, and edit the captions in `About.tsx`
+- [ ] The clinic's own HealthPlix link, if it has one: `healthplix`
+- [ ] Permission to quote the three Google reviews
 
-## Motion
+Then build with `NEXT_PUBLIC_CLINIC_APPROVED=true`. Until that is set, every page asks search engines not to list it. For a custom domain, also set `NEXT_PUBLIC_SITE_URL`.
 
-GSAP ScrollTrigger drives everything tied to scrolling, through `data-` attributes documented in `src/components/motion/ScrollMotion.tsx`.
-Framer Motion handles the menu, review carousel, form and magnetic button. The hero entrance is plain CSS.
-With reduced motion switched on, content appears without animation.
+The rating (4.3 from 34 reviews) is typed in by hand and does not update itself.
 
-## Photography
+## Appointment requests
 
-All current photographs are free stock from [Pexels](https://www.pexels.com/license/), colour graded to match. They do not show the clinic, its team or its patients. A wall sign was retouched out of the lounge series.
-Pexels photo numbers, viewable at `pexels.com/photo/<number>`:
-
-17640379, 17640381, 17640382, 17640383 (lounge); 3881161, 4202936, 4269368, 4269363, 5355702, 31017708, 3881449, 6812477, 3762453, 6529112, 6529217, 6812501, 7298633, 6812484, 6812479, 6812476, 36248805, 2082090.
+There is no backend. The form checks the details and opens WhatsApp with the message written. The visitor has to press send, and the page says that nothing is booked until the clinic replies.

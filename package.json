@@ -1,11 +1,11 @@
 {
-  "name": "mello-dentistry",
+  "name": "meenakshi-dental-care",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "images": "node tools/images.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
