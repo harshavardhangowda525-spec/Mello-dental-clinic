@@ -37,8 +37,11 @@ export function Tooth() {
     };
     const start = async () => {
       try {
-        const get = async (k: number) => createImageBitmap(await (await fetch(`/img/${dir}/${String(k).padStart(2, "0")}.webp`)).blob());
-        for (let k = 0; k < n && !dead; k += 10) frames.push(...await Promise.all(Array.from({ length: Math.min(10, n - k) }, (_, j) => get(k + j))));
+        // One file: N little-endian uint32 sizes, then the WebP frames back to back.
+        const res = await fetch(`/img/${dir}.bin`); if (!res.ok) return;
+        const buf = await res.arrayBuffer(), size = new DataView(buf);
+        let at = n * 4;
+        for (let k = 0; k < n && !dead; k++) { const len = size.getUint32(k * 4, true); frames.push(await createImageBitmap(new Blob([new Uint8Array(buf, at, len)], { type: "image/webp" }))); at += len; }
       } catch { return; }
       if (dead) return;
       c.width = frames[0].width; c.height = frames[0].height;
